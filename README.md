@@ -6,6 +6,8 @@
 在线：**https://xuhan242.github.io/snowball/**
 单文件：仓库 [`download/index.html`](download/index.html)（约 420KB，双击即可运行）
 
+![定价分析](docs/screenshots/v8-pricing-light.png)
+
 ---
 
 ## 四个视图
@@ -17,6 +19,10 @@
 **压力测试** —— 波动率 7 档、价格跳跃 7 档、5×5 组合矩阵、三段历史危机（按区间实际已实现波动率重估）。全部情景共用一组 Sobol 随机数，ΔPV 严格可比。
 
 **方法与验证** —— 数据源与快照日、模型公式、回测口径、回归与独立验证证据、已知限制。
+
+| 对冲回测 | 压力测试 |
+|---|---|
+| ![回测](docs/screenshots/v8-backtest-light.png) | ![压测](docs/screenshots/v8-stress-light.png) |
 
 ---
 
