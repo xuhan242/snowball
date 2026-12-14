@@ -11,7 +11,7 @@ import { initDrawer, openDrawer, showError, syncFieldValues, renderDrawer } from
 import { initPalette } from './shell/palette.js';
 import { state, set, readUrl, buildParams, validate, subscribe, MARKET_SNAPSHOT_DATE, applyPreset, applyMarketForCode } from './shell/store.js';
 import { toast } from './ui/toast.js';
-import { initWorkers } from './workers/workerLoader.js';
+import { initWorkers, probeWorkers } from './workers/workerLoader.js';
 import { getPool } from './workers/pool.js';
 
 const $ = id => document.getElementById(id);
@@ -54,8 +54,11 @@ async function refreshExecMode() {
     try {
         await initWorkers();
         const pool = getPool();
-        const mode = pool.lastMode === 'workers' ? `${pool.size} worker 并行` : '主线程';
-        if ($('footExec')) $('footExec').textContent = `执行模式 ${mode}`;
+        if ($('footExec')) {
+            $('footExec').textContent = probeWorkers()
+                ? `执行模式 ${pool.size} worker 并行`
+                : '执行模式 主线程';
+        }
     } catch (_) {
         if ($('footExec')) $('footExec').textContent = '执行模式 主线程';
     }

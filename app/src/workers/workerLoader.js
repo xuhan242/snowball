@@ -45,6 +45,17 @@ export function initWorkers() {
     setWorkerFactory(workerFactory);
 }
 
+// 能力探测：真正构造一个 Worker 再销毁，供页脚如实显示并行能力
+export function probeWorkers() {
+    try {
+        const w = workerFactory('table');
+        w.terminate();
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
+
 export function getWorkersParam() {
     try {
         const v = parseInt(new URLSearchParams(location.search).get('workers'));
