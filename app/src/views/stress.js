@@ -53,7 +53,7 @@ const TPL = `
         <div class="panel__head">
             <span class="panel__no">02</span>
             <h2 class="panel__title">5×5 组合矩阵</h2>
-            <span class="panel__sub">波动率 × 标的价格；色标为 ΔPV（bp）</span>
+            <span class="panel__sub">波动率 × 标的价格；绿=ΔPV 上行，红=下行（bp）</span>
             <div class="panel__tools"><button class="btn btn--sm btn--quiet" data-st-export="matrix">PNG</button></div>
         </div>
         <div class="chart" style="height:280px"><canvas id="stCvMatrix"></canvas></div>
@@ -280,6 +280,7 @@ function drawMatrix(r) {
         rows, cols,
         domain: [-maxAbs, maxAbs],
         colorMode: 'diverging',
+        colorbar: false,
         xLabels: spotJumps.map(v => `${v > 0 ? '+' : ''}${v}%`),
         yLabels: volShocks.map(v => `${v > 0 ? '+' : ''}${v}pp`),
         xTitle: '标的价格冲击',
@@ -287,8 +288,6 @@ function drawMatrix(r) {
         cellText: v => v.toFixed(0),
         format: v => v.toFixed(0) + 'bp',
         valueLabel: 'ΔPV',
-        legendHigh: '涨',
-        legendLow: '跌',
         tipTitle: (row, col) => `σ ${volShocks[row] > 0 ? '+' : ''}${volShocks[row]}pp × S ${spotJumps[col] > 0 ? '+' : ''}${spotJumps[col]}%`,
         padB: 40,
     });
