@@ -4,6 +4,17 @@
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
+// 构建时移除源码入口里的 file:// 提示（成品页面不该带这段）
+function stripFileProtoGuard() {
+  return {
+    name: 'strip-file-proto-guard',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return html.replace(/\s*<!-- file-proto-guard:start -->[\s\S]*?<!-- file-proto-guard:end -->/g, '');
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const single = mode === 'single';
   return {
@@ -19,6 +30,8 @@ export default defineConfig(({ mode }) => {
         input: single ? 'single.html' : 'index.html',
       },
     },
-    plugins: single ? [viteSingleFile({ removeViteModuleLoader: true })] : [],
+    plugins: single
+      ? [viteSingleFile({ removeViteModuleLoader: true }), stripFileProtoGuard()]
+      : [stripFileProtoGuard()],
   };
 });

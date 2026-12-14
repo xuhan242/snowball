@@ -89,5 +89,29 @@
     <div class="chart__tip" id="chartTip" role="status"></div>
 
     <script type="module" src="/src/main.js"></script>
+    <!-- file-proto-guard:start -->
+    <script>
+        // 源码入口必须经 Vite 跑；直接双击 file:// 打开时给出去处，而不是白屏。
+        // 构建时由 vite.config.js 移除，成品页面不受影响。
+        if (location.protocol === 'file:') {
+            document.title = '雪球定价台 · 请打开构建产物';
+            document.body.innerHTML = `
+            <div style="max-width:640px;margin:0 auto;padding:56px 32px;font:15px/1.7 -apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#16181d;background:#fbfaf8;min-height:100vh;box-sizing:border-box">
+                <div style="font-size:11px;letter-spacing:.14em;color:#8a8f98;text-transform:uppercase">Snowball Desk</div>
+                <h1 style="font-size:26px;margin:8px 0 12px;font-weight:600">这是源码入口，不是可运行页面</h1>
+                <p style="color:#4a4f58;margin:0 0 20px">页面由 Vite 构建，源码入口需要开发服务器或构建产物。</p>
+                <p style="margin:0 0 8px;color:#4a4f58">直接双击就能运行的单文件版：</p>
+                <p style="margin:0 0 24px"><a href="../download/index.html" style="color:#1b3a5c;font-size:17px">../download/index.html</a>
+                    <span style="color:#8a8f98">（约 431KB，无需服务器）</span></p>
+                <p style="margin:0 0 6px;color:#4a4f58">本地开发：</p>
+                <pre style="background:#f4f2ed;padding:12px 14px;margin:0 0 24px;font:12px/1.7 Consolas,monospace">cd app
+npm install
+npm run dev</pre>
+                <p style="color:#8a8f98;font-size:13px;margin:0">在线版 <a href="https://xuhan242.github.io/snowball/" style="color:#1b3a5c">https://xuhan242.github.io/snowball/</a></p>
+            </div>`;
+        }
+    </script>
+    <!-- file-proto-guard:end -->
+
 </body>
 </html>
