@@ -1,0 +1,59 @@
+/* print.css - 打印/导出 PDF 的一页纸样式 */
+@media print {
+
+    .app-bar,
+    .view-nav,
+    .drawer,
+    .drawer-backdrop,
+    .palette-backdrop,
+    .toasts,
+    .panel__tools,
+    .app-footer,
+    .chart__tip,
+    .no-print {
+        display: none !important;
+    }
+
+    :root {
+        --paper: #ffffff;
+        --paper-raised: #ffffff;
+        --paper-sunk: #fafaf8;
+        --ink: #000000;
+        --ink-2: #333333;
+        --ink-3: #666666;
+        --rule: #cccccc;
+        --rule-strong: #999999;
+    }
+
+    body {
+        background: #fff;
+        color: #000;
+        font-size: 10.5pt;
+    }
+
+    .app-main {
+        max-width: none;
+        padding: 0;
+    }
+
+    .workspace {
+        gap: 10pt;
+    }
+
+    .panel {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .only-print {
+        display: block;
+    }
+
+    canvas {
+        max-width: 100% !important;
+    }
+
+    a[href]::after {
+        content: "";
+    }
+}

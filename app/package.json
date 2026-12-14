@@ -1,0 +1,28 @@
+{
+  "name": "snowball-desk",
+  "version": "8.0.0",
+  "private": true,
+  "type": "module",
+  "description": "雪球结构期权定价与对冲工作台 v8",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "node tools/build-single.mjs",
+    "preview": "vite preview",
+    "test": "node test/run.mjs",
+    "verify": "node tools/verify.mjs",
+    "fonts": "node tools/fonts.mjs",
+    "baseline": "node tools/baseline/extract.mjs",
+    "shots": "node tools/shots.mjs",
+    "fetch": "python tools/fetch_market.py",
+    "snapshot": "node tools/build_snapshot.mjs",
+    "publish": "node tools/publish.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/noto-serif-sc": "^5.3.2",
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.0.0"
+  }
+}

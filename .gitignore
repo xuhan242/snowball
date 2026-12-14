@@ -1,2 +1,10 @@
 node_modules/
 *.log
+.zcode/
+.DS_Store
+app/tools/.cache/
+app/.test-progress.log
+app/.test-run.log
+app/tools/.shots-test/
+app/dist/
+app/dist-single/

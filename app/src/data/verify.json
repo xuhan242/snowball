@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-14 14:57:23",
+  "durationSec": 893.7,
+  "exitCode": 0,
+  "summary": "===== 测试摘要：48 通过 / 0 失败，耗时 893.6s =====",
+  "baselineCases": 739,
+  "groups": [
+    {
+      "name": "backtest.test.mjs",
+      "file": "unit\\backtest.test.mjs",
+      "count": 4,
+      "failed": 0,
+      "covers": "回测引擎与滚动波动率"
+    },
+    {
+      "name": "coupon.test.mjs",
+      "file": "unit\\coupon.test.mjs",
+      "count": 2,
+      "failed": 0,
+      "covers": "票息阶梯与到期结算"
+    },
+    {
+      "name": "form-contract.test.mjs",
+      "file": "unit\\form-contract.test.mjs",
+      "count": 5,
+      "failed": 0,
+      "covers": "参数校验分支与利率曲线插值"
+    },
+    {
+      "name": "payoff.test.mjs",
+      "file": "unit\\payoff.test.mjs",
+      "count": 5,
+      "failed": 0,
+      "covers": "障碍判定、敲出/敲入时点、贴现"
+    },
+    {
+      "name": "pool.test.mjs",
+      "file": "unit\\pool.test.mjs",
+      "count": 4,
+      "failed": 0,
+      "covers": "分片合并与主线程降级一致性"
+    },
+    {
+      "name": "sobol.test.mjs",
+      "file": "unit\\sobol.test.mjs",
+      "count": 5,
+      "failed": 0,
+      "covers": "方向数表、Gray 码、逆正态"
+    },
+    {
+      "name": "stress.test.mjs",
+      "file": "unit\\stress.test.mjs",
+      "count": 4,
+      "failed": 0,
+      "covers": "情景构建与 CRN 一致性"
+    },
+    {
+      "name": "independent.test.mjs",
+      "file": "independent\\independent.test.mjs",
+      "count": 4,
+      "failed": 0,
+      "covers": "Black-Scholes 闭式解、CRR 二叉树、Sobol 均匀性、插值误差"
+    },
+    {
+      "name": "baseline.test.mjs",
+      "file": "baseline.test.mjs",
+      "count": 15,
+      "failed": 0,
+      "covers": "定价 / Greeks / 曲面 / 查表 / 回测 / 压测逐位回归"
+    }
+  ]
+}

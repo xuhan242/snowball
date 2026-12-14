@@ -1,0 +1,71 @@
+{
+ "meta": {
+  "source": "snowball v7.1.0 恢复源码（github.com/xuhan242/snowball, 41637ec）",
+  "preset": "中证500标准: s0=8745.26 ki=75% ko=100% vol=18% rf=2% div=1.24% tenor=24M lockout=3M coupon=18% nPaths=8192 CEV",
+  "generatedAt": "2026-12-14",
+  "provenance": [
+   "v5 legacy 运行时未随仓库发布且已无法复原，故本基线不声明与 v5 等价",
+   "本基线声明：v8 数值行为相对 v7.1.0 无漂移（逐位）",
+   "外部效度由 test/independent/ 的 Black-Scholes / CRR / Sobol 检验独立提供"
+  ],
+  "crossChecks": [
+   "查表 552 格 p ≡ priceWithNormals",
+   "腿级复刻 ≡ 引擎",
+   "账本复刻 ≡ 引擎"
+  ],
+  "scope": "腿级回测键（cumPnL 仅期货腿）"
+ },
+ "bt_window": {
+  "code": "000905.SH",
+  "start": "20240101",
+  "end": "20240630",
+  "n": 117
+ },
+ "backtest": {
+  "daily": {
+   "s0": 5409.4554,
+   "totalReturn": -0.08899306,
+   "realizedVol": 0.25505193,
+   "cumPnL": 851077.974,
+   "gammaPnL": -329493.7629,
+   "thetaPnL": -38955.6321,
+   "totalCost": 14722.4697,
+   "residual": 1234249.8387,
+   "pathLast": {
+    "date": "20240627",
+    "delta": 0.00001096,
+    "cumPnL": 851077.974
+   }
+  },
+  "weekly": {
+   "s0": 5409.4554,
+   "totalReturn": -0.08899306,
+   "realizedVol": 0.25505193,
+   "cumPnL": 144658.3141,
+   "gammaPnL": -329493.7629,
+   "thetaPnL": -38955.6321,
+   "totalCost": 4451.6988,
+   "residual": 517559.408,
+   "pathLast": {
+    "date": "20240627",
+    "delta": 0.00001096,
+    "cumPnL": 144658.3141
+   }
+  },
+  "monthly": {
+   "s0": 5409.4554,
+   "totalReturn": -0.08899306,
+   "realizedVol": 0.25505193,
+   "cumPnL": 742050.5604,
+   "gammaPnL": -329493.7629,
+   "thetaPnL": -38955.6321,
+   "totalCost": 5509.3596,
+   "residual": 1116009.315,
+   "pathLast": {
+    "date": "20240627",
+    "delta": 0.00001096,
+    "cumPnL": 742050.5604
+   }
+  }
+ }
+}

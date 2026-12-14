@@ -1,0 +1,227 @@
+/* tokens.css - 设计令牌：纸白编辑风（浅色）+ 墨底（深色）
+ * 红绿只表达盈亏，品牌色用藏青/赭金，避免与语义色抢位。
+ */
+
+:root {
+    color-scheme: light;
+
+    /* 纸张与墨 */
+    --paper: #fbfaf8;
+    --paper-raised: #ffffff;
+    --paper-sunk: #f4f2ed;
+    --paper-tint: #efece5;
+    --ink: #16181d;
+    --ink-2: #4a4f58;
+    --ink-3: #8a8f98;
+    --ink-4: #b3b6bb;
+
+    /* 线条 */
+    --rule: #e4e0d8;
+    --rule-strong: #cfcac0;
+    --rule-faint: #eeeae2;
+
+    /* 品牌 */
+    --accent: #1b3a5c;
+    --accent-hover: #24496f;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(27, 58, 92, 0.07);
+    --accent-line: rgba(27, 58, 92, 0.28);
+    --gold: #a67c00;
+    --gold-soft: rgba(166, 124, 0, 0.1);
+
+    /* 语义：只用于盈亏 */
+    --pos: #1f7a4d;
+    --pos-soft: rgba(31, 122, 77, 0.1);
+    --neg: #b3261e;
+    --neg-soft: rgba(179, 38, 30, 0.09);
+    --warn: #9a5b00;
+    --warn-soft: rgba(154, 91, 0, 0.1);
+    --info: #2f5d8a;
+
+    /* 阴影：只用极轻的层次，不抢线条 */
+    --shadow-pop: 0 1px 2px rgba(22, 24, 29, 0.06), 0 12px 32px -8px rgba(22, 24, 29, 0.14);
+    --shadow-drawer: 0 0 0 1px var(--rule), 0 24px 60px -24px rgba(22, 24, 29, 0.28);
+
+    /* 字体 */
+    --serif: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    --sans: "Inter", -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+
+    /* 字号阶梯 */
+    --fs-display: clamp(30px, 3.4vw, 44px);
+    --fs-h1: 26px;
+    --fs-h2: 19px;
+    --fs-h3: 15px;
+    --fs-body: 13px;
+    --fs-sm: 12px;
+    --fs-xs: 11px;
+    --fs-micro: 10px;
+    --fs-num-xl: 40px;
+    --fs-num: 22px;
+    --fs-num-sm: 16px;
+
+    /* 间距（4px 基线） */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-7: 32px;
+    --sp-8: 40px;
+    --sp-9: 56px;
+    --sp-10: 72px;
+
+    --radius: 2px;
+    --radius-lg: 3px;
+
+    /* 动效 */
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --dur-fast: 140ms;
+    --dur: 220ms;
+    --dur-slow: 360ms;
+
+    /* 图表（canvas 读这些值；保持 hex 以便拼 alpha） */
+    --chart-bg: #fbfaf8;
+    --chart-grid: #eae6de;
+    --chart-axis: #d5d0c6;
+    --chart-text: #8a8f98;
+    --chart-text-strong: #16181d;
+    --chart-series-1: #1b3a5c;
+    --chart-series-2: #a67c00;
+    --chart-series-3: #2f6f6b;
+    --chart-series-4: #7d4a6b;
+    --chart-series-5: #5b6b7c;
+    --chart-series-6: #8c5a3b;
+    --chart-series-7: #4a7d3f;
+    --chart-series-8: #6b5b95;
+    --chart-pos: #1f7a4d;
+    --chart-neg: #b3261e;
+    --chart-band-1: #dfe7ee;
+    --chart-band-2: #f0e8d6;
+
+    --rail-w: 360px;
+    --bar-h: 60px;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --paper: #0e1013;
+    --paper-raised: #15181d;
+    --paper-sunk: #111418;
+    --paper-tint: #1a1e24;
+    --ink: #e9e7e2;
+    --ink-2: #a9aeb7;
+    --ink-3: #757b85;
+    --ink-4: #4b515a;
+
+    --rule: #24282f;
+    --rule-strong: #333841;
+    --rule-faint: #1b1f25;
+
+    --accent: #8fb8d8;
+    --accent-hover: #a8c9e3;
+    --accent-ink: #0e1013;
+    --accent-soft: rgba(143, 184, 216, 0.1);
+    --accent-line: rgba(143, 184, 216, 0.32);
+    --gold: #d6a84a;
+    --gold-soft: rgba(214, 168, 74, 0.12);
+
+    --pos: #4fb286;
+    --pos-soft: rgba(79, 178, 134, 0.12);
+    --neg: #e0665c;
+    --neg-soft: rgba(224, 102, 92, 0.12);
+    --warn: #d9a05b;
+    --warn-soft: rgba(217, 160, 91, 0.12);
+    --info: #7fa9cf;
+
+    --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+    --shadow-drawer: 0 0 0 1px var(--rule), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+
+    --chart-bg: #0e1013;
+    --chart-grid: #1e2228;
+    --chart-axis: #2b3038;
+    --chart-text: #757b85;
+    --chart-text-strong: #e9e7e2;
+    --chart-series-1: #8fb8d8;
+    --chart-series-2: #d6a84a;
+    --chart-series-3: #5fb0a8;
+    --chart-series-4: #b98aa8;
+    --chart-series-5: #8b9bad;
+    --chart-series-6: #c08a63;
+    --chart-series-7: #7fae6f;
+    --chart-series-8: #a294c9;
+    --chart-pos: #4fb286;
+    --chart-neg: #e0665c;
+    --chart-band-1: #1b2a33;
+    --chart-band-2: #2a2418;
+}
+
+/* 系统偏好跟随：未显式设置 data-theme 时走 auto */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+
+        --paper: #0e1013;
+        --paper-raised: #15181d;
+        --paper-sunk: #111418;
+        --paper-tint: #1a1e24;
+        --ink: #e9e7e2;
+        --ink-2: #a9aeb7;
+        --ink-3: #757b85;
+        --ink-4: #4b515a;
+
+        --rule: #24282f;
+        --rule-strong: #333841;
+        --rule-faint: #1b1f25;
+
+        --accent: #8fb8d8;
+        --accent-hover: #a8c9e3;
+        --accent-ink: #0e1013;
+        --accent-soft: rgba(143, 184, 216, 0.1);
+        --accent-line: rgba(143, 184, 216, 0.32);
+        --gold: #d6a84a;
+        --gold-soft: rgba(214, 168, 74, 0.12);
+
+        --pos: #4fb286;
+        --pos-soft: rgba(79, 178, 134, 0.12);
+        --neg: #e0665c;
+        --neg-soft: rgba(224, 102, 92, 0.12);
+        --warn: #d9a05b;
+        --warn-soft: rgba(217, 160, 91, 0.12);
+        --info: #7fa9cf;
+
+        --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+        --shadow-drawer: 0 0 0 1px var(--rule), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+
+        --chart-bg: #0e1013;
+        --chart-grid: #1e2228;
+        --chart-axis: #2b3038;
+        --chart-text: #757b85;
+        --chart-text-strong: #e9e7e2;
+        --chart-series-1: #8fb8d8;
+        --chart-series-2: #d6a84a;
+        --chart-series-3: #5fb0a8;
+        --chart-series-4: #b98aa8;
+        --chart-series-5: #8b9bad;
+        --chart-series-6: #c08a63;
+        --chart-series-7: #7fae6f;
+        --chart-series-8: #a294c9;
+        --chart-pos: #4fb286;
+        --chart-neg: #e0665c;
+        --chart-band-1: #1b2a33;
+        --chart-band-2: #2a2418;
+    }
+}
+
+/* 紧凑密度 */
+:root[data-density="compact"] {
+    --sp-3: 8px;
+    --sp-4: 12px;
+    --sp-5: 14px;
+    --sp-6: 16px;
+    --sp-7: 22px;
+    --fs-num-xl: 32px;
+    --fs-num: 19px;
+}
