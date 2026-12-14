@@ -82,6 +82,8 @@ npm run build                    # 重建产物
 
 ## 本地开发
 
+> `app/index.html` 是 Vite 源码入口，不能直接双击；要双击运行请用根目录的 `download/index.html`。
+
 ```bash
 cd app
 npm install
