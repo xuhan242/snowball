@@ -8,6 +8,10 @@ const here = path.dirname(url.fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 
 const COVERS = {
+    'analytics.test.mjs': '期望存续期、逐月敲出分布、毛收益亏损尾部、回测回撤',
+    'lifecycle.test.mjs': '存续估值与核心逐位一致、闭式退化、应计票息、存续 Greeks',
+    'portfolio.test.mjs': '组合 Greek 金额换算、方向符号、聚合、情景重估',
+    'sensitivity.test.mjs': '九格敏感度行计算与存续 Worker 任务一致性',
     'coupon.test.mjs': '票息阶梯与到期结算',
     'payoff.test.mjs': '障碍判定、敲出/敲入时点、贴现',
     'sobol.test.mjs': '方向数表、Gray 码、逆正态',

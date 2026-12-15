@@ -17,14 +17,19 @@ let running = false;
 
 const TPL = `
 <div class="workspace">
-    <section class="span-12" style="border-top:1px solid var(--rule-strong);padding-top:var(--sp-4);margin-top:var(--sp-2)">
+    <section class="span-12 panel">
+        <div class="panel__head">
+            <span class="panel__no">S</span>
+            <h2 class="panel__title">情景压力测试</h2>
+            <span class="panel__sub">波动率、标的价格、组合矩阵与历史危机共 42 个情景，共用一组 Sobol 随机数</span>
+        </div>
         <div class="row row--between" style="align-items:flex-end">
-            <div>
-                <div class="eyebrow">情景压力测试</div>
-                <div class="kpi" style="margin-top:4px">
+            <div class="row" style="align-items:flex-end;gap:20px">
+                <div class="kpi">
+                    <div class="kpi__label">基准理论价值</div>
                     <div class="kpi__value kpi__value--md" id="stressBase">—</div>
-                    <div class="kpi__foot" id="stressBaseFoot">基准理论价值（同参数同随机数）</div>
                 </div>
+                <div class="kpi__foot" id="stressBaseFoot" style="padding-bottom:5px">同参数同随机数</div>
             </div>
             <div class="row" style="gap:8px">
                 <span class="badge badge--quiet" id="stressState">待计算</span>
@@ -37,7 +42,7 @@ const TPL = `
         </div>
     </section>
 
-    <section class="span-12" id="stressKpi"></section>
+    <section class="span-12 panel" id="stressKpi"></section>
 
     <section class="panel span-7">
         <div class="panel__head">
@@ -249,7 +254,7 @@ function drawTornado(r) {
             format: v => v.toFixed(0) + 'bp',
             color: th.accent,
         }],
-        annotations: [{ type: 'hline', value: 0, label: '', color: '#b3b6bb' }],
+        annotations: [{ type: 'hline', value: 0, label: '', color: th.text }],
         tooltip: {
             title: i => {
                 const x = series[Math.round(i)];

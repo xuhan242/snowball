@@ -1,4 +1,4 @@
-// main.js - 装配：主题、命令条、参数抽屉、命令面板、视图路由与运行调度
+// main.js - 装配：主题、命令条、参数单、命令面板、视图路由与运行调度
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
@@ -44,7 +44,7 @@ async function run(reason = 'button') {
 function scheduleAutoRun(reason) {
     if (reason !== 'field' && reason !== 'code' && reason !== 'preset') return;
     const name = currentView();
-    if (name !== 'pricing' && name !== 'stress') return;
+    if (name !== 'pricing' && name !== 'stress' && name !== 'lifecycle') return;
     clearTimeout(autoTimer);
     autoTimer = setTimeout(() => run('auto'), 520);
 }
@@ -100,18 +100,20 @@ async function boot() {
     });
 
     document.addEventListener('sb8:theme-changed', () => {
-        for (const name of ['pricing', 'backtest', 'stress']) getView(name)?.themeChanged?.();
+        for (const name of ['pricing', 'lifecycle', 'portfolio', 'backtest', 'stress']) getView(name)?.themeChanged?.();
     });
 
     if ($('footSource')) {
         $('footSource').textContent = `数据：Wind 转载库快照 ${fmtSnapshot(MARKET_SNAPSHOT_DATE)}`;
     }
+    if ($('navHint')) $('navHint').textContent = '⌘K 命令面板 · 1–6 切换视图';
     refreshExecMode();
 
     // 首屏：不带 URL 参数时载入默认预设并直接算一次，打开链接即见真实结果
     if (!hasUrlParams) applyPreset(0);
-    await goto(state.view || 'pricing', { skipEnter: true });
-    run('boot');
+    await goto(state.view || 'pricing');
+    const initialView = currentView();
+    if (initialView === 'pricing' || initialView === 'stress') run('boot');
 }
 
 // 快捷键
@@ -120,7 +122,7 @@ function initShortcuts() {
         const tag = (e.target.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
         if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const map = { '1': 'pricing', '2': 'backtest', '3': 'stress', '4': 'method' };
+        const map = { '1': 'pricing', '2': 'lifecycle', '3': 'portfolio', '4': 'backtest', '5': 'stress', '6': 'method' };
         if (map[e.key]) {
             goto(map[e.key]);
             return;

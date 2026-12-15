@@ -29,7 +29,7 @@ function paintTheme() {
         btn.title = `主题：${themeMode === 'auto' ? '跟随系统' : themeMode === 'light' ? '浅色' : '深色'}`;
     }
     const meta = document.querySelector('meta[name="theme-color"]:not([media])');
-    if (meta) meta.setAttribute('content', resolvedTheme() === 'dark' ? '#0e1013' : '#fbfaf8');
+    if (meta) meta.setAttribute('content', resolvedTheme() === 'dark' ? '#090c0f' : '#f3f0e9');
 }
 
 export function setThemeMode(mode) {

@@ -3,6 +3,8 @@ import { state, set } from './store.js';
 
 const DEFS = {
     pricing: () => import('../views/pricing.js'),
+    lifecycle: () => import('../views/lifecycle.js'),
+    portfolio: () => import('../views/portfolio.js'),
     backtest: () => import('../views/backtest.js'),
     stress: () => import('../views/stress.js'),
     method: () => import('../views/method.js'),
@@ -53,10 +55,11 @@ export async function goto(name, opts = {}) {
     });
 
     activeName = target;
+    try { window.scrollTo(0, 0); } catch (_) { /* ignore */ }
     if (!opts.fromUrl) set({ view: target }, 'view');
     const inst = instances.get(target);
     if (!opts.skipEnter) await inst.enter?.();
-    document.dispatchEvent(new CustomEvent('sb8:view-changed', { detail: { view: target } }));
+    document.dispatchEvent(new CustomEvent('sb9:view-changed', { detail: { view: target } }));
     switching = null;
     return inst;
 }
@@ -71,7 +74,6 @@ export function initRouter() {
     });
 }
 
-// 参数变化广播给当前视图（各视图自行决定去抖与重算策略）
 export function notifyParamsChanged(reason) {
     const inst = instances.get(activeName);
     inst?.paramsChanged?.(reason);

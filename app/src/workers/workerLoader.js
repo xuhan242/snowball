@@ -6,6 +6,8 @@ import PricingWorker from './pricing.worker.js?worker';
 import GreeksWorker from './greeks.worker.js?worker';
 import TableWorker from './table.worker.js?worker';
 import SurfaceWorker from './surface.worker.js?worker';
+import LifecycleWorker from './lifecycle.worker.js?worker';
+import SensitivityWorker from './sensitivity.worker.js?worker';
 
 export function isFileProtocol() {
     try {
@@ -20,6 +22,8 @@ const FACTORIES = {
     greeks: () => new GreeksWorker(),
     table: () => new TableWorker(),
     surface: () => new SurfaceWorker(),
+    lifecycle: () => new LifecycleWorker(),
+    sensitivity: () => new SensitivityWorker(),
 };
 
 const _unreachable = new Set();

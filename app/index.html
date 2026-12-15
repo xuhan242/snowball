@@ -3,75 +3,100 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>雪球定价台 · 定价 / Greeks / 对冲回测 / 压力测试</title>
-    <meta name="description" content="雪球结构期权定价与对冲工作台：Sobol 低差异序列蒙特卡洛、CRN 有限差分 Greeks、账本口径对冲回测、历史情景压力测试。全部计算在浏览器内完成。" />
-    <meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
-    <meta property="og:title" content="雪球定价台 · Snowball Desk" />
-    <meta property="og:description" content="Sobol 蒙特卡洛定价 · CRN Greeks · 账本口径对冲回测 · 历史情景压测" />
+    <title>雪球定价台 v9 · 定价 / 存续 / 组合 / 回测 / 压测</title>
+    <meta name="description" content="雪球结构期权定价与风险工作台：Sobol 低差异序列蒙特卡洛、CRN 有限差分 Greeks、存续期盯市、组合风险聚合、账本口径对冲回测与历史情景压力测试。全部计算在浏览器内完成。" />
+    <meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090c0f" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="雪球定价台 v9 · Snowball Desk" />
+    <meta property="og:description" content="Sobol 蒙特卡洛定价 · CRN Greeks · 存续监控 · 组合风险 · 账本口径对冲回测 · 历史情景压测" />
     <meta property="og:type" content="website" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2316181d'/%3E%3Cpath d='M7 23c4 0 4-13 9-13s5 13 9 13' stroke='%23fbfaf8' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%230c4f49'/%3E%3Cpath d='M6 23c4.5 0 4.2-14 10-14s5.5 14 10 14' stroke='%23f5f1e7' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="/src/styles/fonts.css" />
 </head>
 <body>
     <div class="app">
         <header class="app-bar" id="appBar">
             <div class="app-bar__brand">
-                <span class="app-bar__title">雪球定价台</span>
-                <span class="app-bar__ver">v8</span>
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+                        <path d="M3 17c3.8 0 3.4-11 9-11s5.2 11 9 11" />
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <span class="app-bar__title">雪球定价台</span>
+                    <span class="app-bar__ver">V9 · SNOWBALL DESK</span>
+                </span>
                 <span class="badge badge--quiet opt-hide" id="snapshotBadge" title="行情数据快照日期">—</span>
             </div>
             <div class="app-bar__divider opt-hide"></div>
-            <select id="code" class="select" aria-label="标的指数" style="width: 140px"></select>
-            <div class="row row--wrap" id="paramChips" style="gap: 6px"></div>
+            <select id="code" class="select quote-select" aria-label="标的指数"></select>
+            <span class="quote-meta" id="quoteMeta"></span>
             <div class="app-bar__spacer"></div>
             <div class="app-bar__actions">
+                <button class="btn btn--quiet btn--icon" id="paletteBtn" title="命令面板 ⌘K" aria-label="命令面板">
+                    <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6L20 20"/></svg>
+                </button>
                 <button class="btn btn--quiet btn--icon" id="densityBtn" title="切换密度" aria-label="切换密度"></button>
                 <button class="btn btn--quiet btn--icon" id="themeBtn" title="切换主题" aria-label="切换主题"></button>
-                <button class="btn" id="drawerBtn" aria-expanded="false" aria-controls="drawer">参数</button>
+                <button class="btn ticket-toggle" id="drawerBtn" aria-expanded="false" aria-controls="drawer">参数</button>
                 <button class="btn btn--primary" id="runBtn">运行</button>
             </div>
         </header>
 
-        <main class="app-main">
-            <nav class="view-nav" role="tablist" aria-label="视图">
-                <button class="view-nav__btn" role="tab" data-view="pricing" aria-selected="true">定价分析</button>
-                <button class="view-nav__btn" role="tab" data-view="backtest" aria-selected="false">对冲回测</button>
-                <button class="view-nav__btn" role="tab" data-view="stress" aria-selected="false">压力测试</button>
-                <button class="view-nav__btn" role="tab" data-view="method" aria-selected="false">方法与验证</button>
-                <span class="view-nav__hint" id="navHint"></span>
-            </nav>
+        <div class="app-shell">
+            <main class="app-main">
+                <nav class="view-nav" role="tablist" aria-label="视图">
+                    <button class="view-nav__btn" role="tab" data-view="pricing" aria-selected="true"><span class="view-nav__no">01</span>定价分析</button>
+                    <button class="view-nav__btn" role="tab" data-view="lifecycle" aria-selected="false"><span class="view-nav__no">02</span>存续监控</button>
+                    <button class="view-nav__btn" role="tab" data-view="portfolio" aria-selected="false"><span class="view-nav__no">03</span>组合风险</button>
+                    <button class="view-nav__btn" role="tab" data-view="backtest" aria-selected="false"><span class="view-nav__no">04</span>对冲回测</button>
+                    <button class="view-nav__btn" role="tab" data-view="stress" aria-selected="false"><span class="view-nav__no">05</span>压力测试</button>
+                    <button class="view-nav__btn" role="tab" data-view="method" aria-selected="false"><span class="view-nav__no">06</span>方法与验证</button>
+                    <span class="view-nav__hint" id="navHint"></span>
+                </nav>
 
-            <section id="view-pricing" class="view" role="tabpanel" aria-label="定价分析"></section>
-            <section id="view-backtest" class="view" role="tabpanel" aria-label="对冲回测" hidden></section>
-            <section id="view-stress" class="view" role="tabpanel" aria-label="压力测试" hidden></section>
-            <section id="view-method" class="view" role="tabpanel" aria-label="方法与验证" hidden></section>
-        </main>
+                <section id="view-pricing" class="view" role="tabpanel" aria-label="定价分析"></section>
+                <section id="view-lifecycle" class="view" role="tabpanel" aria-label="存续监控" hidden></section>
+                <section id="view-portfolio" class="view" role="tabpanel" aria-label="组合风险" hidden></section>
+                <section id="view-backtest" class="view" role="tabpanel" aria-label="对冲回测" hidden></section>
+                <section id="view-stress" class="view" role="tabpanel" aria-label="压力测试" hidden></section>
+                <section id="view-method" class="view" role="tabpanel" aria-label="方法与验证" hidden></section>
 
-        <footer class="app-footer">
-            <span id="footSource">数据：Wind 转载库快照</span>
-            <span>·</span>
-            <span id="footExec" class="opt-hide">执行模式 —</span>
-            <span class="grow"></span>
-            <a href="https://github.com/xuhan242/snowball" target="_blank" rel="noopener">源码</a>
-            <span class="opt-hide">·</span>
-            <a href="./download/" id="singleLink" class="opt-hide">单文件版</a>
-        </footer>
+                <footer class="app-footer">
+                    <span id="footSource">数据：Wind 转载库快照</span>
+                    <span>·</span>
+                    <span id="footExec" class="opt-hide">执行模式 —</span>
+                    <span class="grow"></span>
+                    <a href="https://github.com/xuhan242/snowball" target="_blank" rel="noopener">源码</a>
+                    <span class="opt-hide">·</span>
+                    <a href="./download/" id="singleLink" class="opt-hide">单文件版</a>
+                </footer>
+            </main>
+
+            <aside class="ticket" id="drawer" aria-label="参数设置">
+                <div class="ticket__head">
+                    <div class="ticket__title-wrap">
+                        <span class="eyebrow">Term Sheet</span>
+                        <span class="ticket__title">参数单</span>
+                    </div>
+                    <select class="select ticket__preset" id="presetSel" aria-label="预设模板"></select>
+                    <button class="btn btn--quiet btn--sm ticket__close" id="drawerClose">收起</button>
+                </div>
+                <div class="ticket__summary">
+                    <div class="row row--wrap" id="paramChips" style="gap:5px"></div>
+                </div>
+                <div class="drawer__body" id="drawerBody"></div>
+                <div class="drawer__error" id="drawerError"></div>
+                <div class="drawer__foot">
+                    <button class="btn btn--primary" id="drawerRun">运行定价</button>
+                    <button class="btn" id="addToPortfolioBtn" title="按当前参数与存续状态加入组合">加入组合</button>
+                    <button class="btn btn--quiet btn--sm" id="drawerReset">重置</button>
+                </div>
+            </aside>
+        </div>
     </div>
 
     <div class="drawer-backdrop" id="drawerBackdrop"></div>
-    <aside class="drawer" id="drawer" aria-hidden="true" aria-label="参数设置">
-        <div class="drawer__head">
-            <span class="drawer__title">参数</span>
-            <span class="grow"></span>
-            <button class="btn btn--quiet btn--sm" id="drawerClose">收起</button>
-        </div>
-        <div class="drawer__body" id="drawerBody"></div>
-        <div class="drawer__foot">
-            <button class="btn btn--primary grow" id="drawerRun">运行定价</button>
-            <button class="btn" id="drawerReset">重置</button>
-        </div>
-    </aside>
 
     <div class="palette-backdrop" id="paletteBackdrop" role="dialog" aria-modal="true" aria-label="命令面板">
         <div class="palette">
@@ -88,7 +113,6 @@
     <div class="toasts" id="toasts" aria-live="polite"></div>
     <div class="chart__tip" id="chartTip" role="status"></div>
 
-    <script type="module" src="/src/main.js"></script>
     <!-- file-proto-guard:start -->
     <script>
         // 源码入口必须经 Vite 跑；直接双击 file:// 打开时给出去处，而不是白屏。
@@ -96,22 +120,23 @@
         if (location.protocol === 'file:') {
             document.title = '雪球定价台 · 请打开构建产物';
             document.body.innerHTML = `
-            <div style="max-width:640px;margin:0 auto;padding:56px 32px;font:15px/1.7 -apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#16181d;background:#fbfaf8;min-height:100vh;box-sizing:border-box">
-                <div style="font-size:11px;letter-spacing:.14em;color:#8a8f98;text-transform:uppercase">Snowball Desk</div>
+            <div style="max-width:640px;margin:0 auto;padding:56px 32px;font:15px/1.7 -apple-system,'Segoe UI','Microsoft YaHei',sans-serif;color:#11151a;background:#f3f0e9;min-height:100vh;box-sizing:border-box">
+                <div style="font-size:11px;letter-spacing:.14em;color:#7b818b;text-transform:uppercase">Snowball Desk V9</div>
                 <h1 style="font-size:26px;margin:8px 0 12px;font-weight:600">这是源码入口，不是可运行页面</h1>
-                <p style="color:#4a4f58;margin:0 0 20px">页面由 Vite 构建，源码入口需要开发服务器或构建产物。</p>
-                <p style="margin:0 0 8px;color:#4a4f58">直接双击就能运行的单文件版：</p>
-                <p style="margin:0 0 24px"><a href="../download/index.html" style="color:#1b3a5c;font-size:17px">../download/index.html</a>
-                    <span style="color:#8a8f98">（约 431KB，无需服务器）</span></p>
-                <p style="margin:0 0 6px;color:#4a4f58">本地开发：</p>
-                <pre style="background:#f4f2ed;padding:12px 14px;margin:0 0 24px;font:12px/1.7 Consolas,monospace">cd app
+                <p style="color:#434a53;margin:0 0 20px">页面由 Vite 构建，源码入口需要开发服务器或构建产物。</p>
+                <p style="margin:0 0 8px;color:#434a53">直接双击就能运行的单文件版：</p>
+                <p style="margin:0 0 24px"><a href="../download/index.html" style="color:#0c4f49;font-size:17px">../download/index.html</a>
+                    <span style="color:#7b818b">（无需服务器）</span></p>
+                <p style="margin:0 0 6px;color:#434a53">本地开发：</p>
+                <pre style="background:#ece8de;padding:12px 14px;margin:0 0 24px;font:12px/1.7 Consolas,monospace">cd app
 npm install
 npm run dev</pre>
-                <p style="color:#8a8f98;font-size:13px;margin:0">在线版 <a href="https://xuhan242.github.io/snowball/" style="color:#1b3a5c">https://xuhan242.github.io/snowball/</a></p>
+                <p style="color:#7b818b;font-size:13px;margin:0">在线版 <a href="https://xuhan242.github.io/snowball/" style="color:#0c4f49">https://xuhan242.github.io/snowball/</a></p>
             </div>`;
         }
     </script>
     <!-- file-proto-guard:end -->
 
+    <script type="module" src="/src/main.js"></script>
 </body>
 </html>

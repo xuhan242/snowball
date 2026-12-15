@@ -10,8 +10,8 @@ const root = path.resolve(here, '..');
 const src = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const stripped = src
     .replace(/\s*<link rel="stylesheet" href="\/src\/styles\/fonts\.css" \/>\s*/, '\n    ')
-    .replace('<title>雪球定价台 · 定价 / Greeks / 对冲回测 / 压力测试</title>',
-        '<title>雪球定价台 v8 · 单文件版</title>');
+    .replace('<title>雪球定价台 v9 · 定价 / 存续 / 组合 / 回测 / 压测</title>',
+        '<title>雪球定价台 v9 · 单文件版</title>');
 fs.writeFileSync(path.join(root, 'single.html'), stripped);
 
 const res = spawnSync('npx', ['vite', 'build', '--mode', 'single'], {

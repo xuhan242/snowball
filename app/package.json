@@ -1,9 +1,9 @@
 {
   "name": "snowball-desk",
-  "version": "8.0.0",
+  "version": "9.0.0",
   "private": true,
   "type": "module",
-  "description": "雪球结构期权定价与对冲工作台 v8",
+  "description": "雪球结构期权定价与风险工作台 v9",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

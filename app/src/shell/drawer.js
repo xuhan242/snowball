@@ -1,17 +1,20 @@
-// drawer.js - 参数抽屉：按 schema 渲染、双向绑定、rf 三模式
-import { state, set, DEFAULT_STATE, buildParams, validate, applyPreset, curveRf, RF_CURVE, PRESETS } from './store.js';
+// drawer.js - 参数单：按 schema 渲染、双向绑定、预设切换、rf 三模式、加入组合
+import { state, set, buildParams, validate, applyPreset, curveRf, RF_CURVE, PRESETS } from './store.js';
 import { GROUPS } from './schema.js';
 import { renderChips, syncCodeSelect } from './commandbar.js';
+import { addPositionFromState } from './portfolioStore.js';
 import { toast } from '../ui/toast.js';
 
 const $ = id => document.getElementById(id);
 
 let onRun = () => { };
 
+const FULL_KEYS = new Set(['koMode', 'couponMode', 'volModel', 'useBB', 'mode']);
+
 const fieldHtml = (f) => {
     const v = state[f.key];
     if (f.type === 'check') {
-        return `<label class="check" data-field-wrap="${f.key}">
+        return `<label class="check field--full" data-field-wrap="${f.key}">
             <input type="checkbox" data-field="${f.key}" ${v ? 'checked' : ''} />
             <span>${f.label}</span>
         </label>`;
@@ -19,7 +22,7 @@ const fieldHtml = (f) => {
     if (f.type === 'select') {
         const opts = f.options.map(([val, label]) =>
             `<option value="${val}" ${String(v) === String(val) ? 'selected' : ''}>${label}</option>`).join('');
-        return `<div class="field" data-field-wrap="${f.key}">
+        return `<div class="field field--full" data-field-wrap="${f.key}">
             <label class="field__label" for="fld-${f.key}">${f.label}</label>
             <select class="select" id="fld-${f.key}" data-field="${f.key}" ${f.numeric ? 'data-numeric="1"' : ''}>${opts}</select>
         </div>`;
@@ -28,12 +31,13 @@ const fieldHtml = (f) => {
     const step = f.step ? `step="${f.step}"` : '';
     const min = f.min !== undefined ? `min="${f.min}"` : '';
     const max = f.max !== undefined ? `max="${f.max}"` : '';
-    const rfBtn = f.rf ? `<div class="row" style="gap:6px;margin-top:2px">
+    const full = f.rf || FULL_KEYS.has(f.key) ? ' field--full' : '';
+    const rfBtn = f.rf ? `<div class="row" style="gap:6px;margin-top:2px;flex-wrap:wrap">
             <button class="btn btn--sm btn--quiet" data-rf="curve">曲线口径</button>
             <button class="btn btn--sm btn--quiet" data-rf="fixed2">固定 2%</button>
             <span class="field__hint" data-rf-note></span>
         </div>` : '';
-    return `<div class="field" data-field-wrap="${f.key}">
+    return `<div class="field${full}" data-field-wrap="${f.key}">
         <label class="field__label" for="fld-${f.key}"><span>${f.label}</span>${unit}</label>
         <input class="input" id="fld-${f.key}" type="number" inputmode="decimal" ${step} ${min} ${max}
             data-field="${f.key}" value="${v ?? ''}" />
@@ -47,7 +51,7 @@ export function renderDrawer() {
     host.innerHTML = GROUPS.map(g => `
         <section>
             <div class="drawer__group-title">${g.title}</div>
-            <div class="stack-3">
+            <div class="ticket-grid">
                 ${g.fields.map(f => fieldHtml(f)).join('')}
             </div>
         </section>`).join('');
@@ -78,6 +82,9 @@ function onInput(e) {
     else value = el.value === '' ? '' : parseFloat(el.value);
 
     const patch = { [key]: value };
+    // 期初价/波动率作为存续监控与组合录入的默认当前状态
+    if (key === 's0' && Number.isFinite(value) && value > 0) patch.curS = value;
+    if (key === 'vol' && Number.isFinite(value) && value > 0) patch.curVol = value;
     // 期限变化：曲线口径下重算无风险利率
     if (key === 'tenor' && state.rfMode === 'curve') patch.rf = curveRf(value);
     // 自定义利率：进入 custom 态
@@ -91,6 +98,7 @@ function onInput(e) {
     if (key === 'rf' || key === 'tenor' || key === 'volModel') {
         syncFieldValues(true);
         renderRfNote();
+        renderChips();
     }
 }
 
@@ -103,10 +111,6 @@ function syncVisibility() {
             wrap.style.display = show ? '' : 'none';
         }
     }
-    // 勾选项单独占一行
-    $('drawerBody')?.querySelectorAll('.check').forEach(el => {
-        el.style.display = '';
-    });
 }
 
 export function syncFieldValues(force = false) {
@@ -125,6 +129,25 @@ export function syncFieldValues(force = false) {
         }
     });
     syncCodeSelect();
+    syncPresetSelect();
+    syncVisibility();
+}
+
+function syncPresetSelect() {
+    const sel = $('presetSel');
+    if (!sel) return;
+    const idx = PRESETS.findIndex(p => p.code === state.code && p.s0 === Number(state.s0) && p.ki === Number(state.ki) && p.tenor === Number(state.tenor) && p.coupon === Number(state.coupon));
+    sel.value = idx >= 0 ? String(idx) : '';
+    if (idx < 0) {
+        // 无完全匹配时保留占位，不误报预设
+        if (!sel.querySelector('option[value=""]')) {
+            const o = document.createElement('option');
+            o.value = '';
+            o.textContent = '自定义';
+            sel.prepend(o);
+        }
+        sel.value = '';
+    }
 }
 
 function renderRfNote() {
@@ -156,43 +179,64 @@ export function showError() {
     return errs;
 }
 
+function isMobile() {
+    return window.matchMedia('(max-width: 1239px)').matches;
+}
+
 function openState(open) {
-    const drawer = $('drawer');
+    const ticket = $('drawer');
     const back = $('drawerBackdrop');
-    drawer?.classList.toggle('is-open', open);
+    ticket?.classList.toggle('is-open', open);
     back?.classList.toggle('is-open', open);
-    drawer?.setAttribute('aria-hidden', String(!open));
     $('drawerBtn')?.setAttribute('aria-expanded', String(open));
     if (open) {
         syncFieldValues(true);
         renderRfNote();
-        setTimeout(() => $('fld-s0')?.focus(), 120);
-    } else {
+        if (isMobile()) setTimeout(() => $('fld-s0')?.focus(), 140);
+    } else if (isMobile()) {
         $('drawerBtn')?.focus();
     }
 }
 
 export function openDrawer(focusKey) {
-    openState(true);
+    if (isMobile()) openState(true);
     if (focusKey) {
         setTimeout(() => {
             const el = $(`fld-${focusKey}`);
+            el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
             el?.focus();
             el?.select?.();
-        }, 140);
+        }, 160);
     }
 }
 
 export function initDrawer({ run }) {
     onRun = run;
     const host = $('drawerBody');
-    if (host) {
+    if (host && !$('drawerError')) {
         const err = document.createElement('div');
         err.className = 'drawer__error';
         err.id = 'drawerError';
         host.after(err);
     }
     renderDrawer();
+
+    const presetSel = $('presetSel');
+    if (presetSel && !presetSel.options.length) {
+        presetSel.innerHTML = PRESETS.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')
+            + '<option value="">自定义</option>';
+        presetSel.addEventListener('change', () => {
+            if (presetSel.value === '') return;
+            const idx = parseInt(presetSel.value, 10);
+            const p = applyPreset(idx);
+            syncFieldValues(true);
+            renderChips();
+            renderRfNote();
+            toast(`已载入预设：${p.name}`);
+        });
+    }
+    syncPresetSelect();
+
     $('drawerBtn')?.addEventListener('click', () => openState(true));
     $('drawerClose')?.addEventListener('click', () => openState(false));
     $('drawerBackdrop')?.addEventListener('click', () => openState(false));
@@ -202,14 +246,24 @@ export function initDrawer({ run }) {
             toast(errs[0], 'error');
             return;
         }
-        openState(false);
+        if (isMobile()) openState(false);
         onRun('drawer');
     });
     $('drawerReset')?.addEventListener('click', () => {
         applyPreset(0);
         syncFieldValues(true);
+        renderChips();
         renderRfNote();
         toast(`已重置为「${PRESETS[0].name}」`);
+    });
+    $('addToPortfolioBtn')?.addEventListener('click', () => {
+        const errs = showError();
+        if (errs.length) {
+            toast(errs[0], 'error');
+            return;
+        }
+        const pos = addPositionFromState();
+        toast(`已加入组合：${pos.name}（发行空头，${pos.notionalWan} 万元）`, 'ok', 3600);
     });
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && $('drawer')?.classList.contains('is-open')) openState(false);
@@ -217,9 +271,6 @@ export function initDrawer({ run }) {
 }
 
 export function seedDefaults() {
-    // 保留给「重置为默认」以外的场景（URL 恢复后同步一次 UI）
-    const s = DEFAULT_STATE;
-    void s;
     syncFieldValues(true);
     renderRfNote();
 }

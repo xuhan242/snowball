@@ -1,5 +1,5 @@
-// shots.mjs - 用本地预览服务 + CDP 批量截取明暗双主题的三视图截图
-// 用法：node tools/shots.mjs [--only=pricing,backtest,stress] [--out=docs/screenshots]
+// shots.mjs - 用本地预览服务 + CDP 批量截取 v9 六视图明暗双主题截图
+// 用法：node tools/shots.mjs [--only=pricing,lifecycle,portfolio,backtest,stress,method] [--out=../docs/screenshots]
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,8 +11,8 @@ const arg = (k, d) => {
     const hit = process.argv.find(a => a.startsWith(`--${k}=`));
     return hit ? hit.slice(k.length + 3) : d;
 };
-const only = arg('only', 'pricing,backtest,stress,method').split(',').filter(Boolean);
-const outDir = path.join(root, arg('out', 'docs/screenshots'));
+const only = arg('only', 'pricing,lifecycle,portfolio,backtest,stress,method').split(',').filter(Boolean);
+const outDir = path.join(root, arg('out', '../docs/screenshots'));
 const PORT = 4200 + Math.floor(Math.random() * 300);
 const CDP = 9344;
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
@@ -46,7 +46,7 @@ await waitServer();
 let edge = spawn(EDGE, [
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files',
     `--remote-debugging-port=${CDP}`,
-    '--user-data-dir=' + (process.env.TEMP + '/shots-' + Date.now()),
+    '--user-data-dir=' + (process.env.TEMP + '/shots-v9-' + Date.now()),
     '--window-size=1600,1000', 'about:blank',
 ], { stdio: 'ignore' });
 
@@ -82,56 +82,62 @@ const send = (method, params = {}) => new Promise(res => {
 
 await send('Runtime.enable');
 await send('Page.enable');
+await send('Emulation.setDeviceMetricsOverride', {
+    width: 1600, height: 1000, deviceScaleFactor: 1, mobile: false,
+});
 
 async function evaluate(expression) {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     return r.result?.result?.value;
 }
 
+async function waitFor(expr, tries, intervalMs = 1000) {
+    for (let i = 0; i < tries; i++) {
+        if (await evaluate(expr)) return true;
+        await sleep(intervalMs);
+    }
+    return false;
+}
+
 async function gotoView(view, theme) {
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?view=${view}` });
-    await sleep(1200);
+    await sleep(1000);
     await evaluate(`localStorage.setItem('sb8-theme','${theme}'); location.reload();`);
-    await sleep(1600);
-    // 等首屏结果
-    for (let i = 0; i < 90; i++) {
-        const ready = await evaluate(`(() => {
-            const btn = document.getElementById('runBtn');
-            return btn && btn.textContent.trim() === '运行';
-        })()`);
-        if (ready) break;
-        await sleep(500);
+    await sleep(1400);
+    await waitFor(`(() => { const b = document.getElementById('runBtn'); return b && b.textContent.trim() === '运行'; })()`, 60, 400);
+
+    if (view === 'pricing') {
+        await waitFor(`(document.getElementById('sensState')?.textContent || '').includes('已计算')`, 60, 500);
+        await evaluate(`document.getElementById('surfaceBuildBtn')?.click()`);
+        await waitFor(`(document.getElementById('surfaceBuildBtn')?.textContent || '').includes('重新构建')`, 240, 1000);
+        await sleep(3500);
     }
-    // 各视图先把结果跑出来，再等可视化稳定
+    if (view === 'lifecycle') {
+        await waitFor(`(document.getElementById('lcBadge')?.textContent || '').includes('已计算')`, 40, 500);
+        await sleep(900);
+    }
+    if (view === 'portfolio') {
+        await waitFor(`(document.getElementById('pfBadge')?.textContent || '').includes('已重估')`, 60, 500);
+        await evaluate(`document.getElementById('pfStressBtn')?.click()`);
+        await waitFor(`!!document.getElementById('pfCvStress')`, 60, 500);
+        await sleep(3500);
+    }
     if (view === 'backtest') {
+        await waitFor(`!!document.getElementById('btStart')?.value`, 40, 500);
         await evaluate(`document.getElementById('btRunBtn')?.click()`);
-        for (let i = 0; i < 180; i++) {
-            const done = await evaluate(`(document.getElementById('btHero')?.innerText || '').includes('账本盈亏')`);
-            if (done) break;
-            await sleep(1000);
-        }
+        await waitFor(`(document.getElementById('btHero')?.innerText || '').includes('账本盈亏')`, 300, 1000);
+        await sleep(2000);
     }
     if (view === 'stress') {
         await evaluate(`document.getElementById('stressRunBtn')?.click()`);
-        for (let i = 0; i < 90; i++) {
-            const done = await evaluate(`(document.getElementById('stressState')?.textContent || '').includes('已计算')`);
-            if (done) break;
-            await sleep(1000);
-        }
+        await waitFor(`(document.getElementById('stressState')?.textContent || '').includes('已计算')`, 90, 1000);
+        await sleep(3500);
     }
-    // 曲面在定价完成后自动构建，等它落地再截，避免截到"构建中"
-    if (view === 'pricing') {
-        for (let i = 0; i < 90; i++) {
-            const done = await evaluate(`document.getElementById('surfaceBuildBtn')?.textContent.includes('重新构建')`);
-            if (done) break;
-            await sleep(1000);
-        }
-    }
-    await sleep(1200);
+    if (view === 'method') await sleep(600);
 }
 
 async function shoot(name) {
-    const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+    const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, fromSurface: true });
     if (r.result?.data) {
         const file = path.join(outDir, name + '.png');
         fs.writeFileSync(file, Buffer.from(r.result.data, 'base64'));
@@ -143,7 +149,7 @@ for (const view of only) {
     for (const theme of ['light', 'dark']) {
         process.stdout.write(`截取 ${view} / ${theme}\n`);
         await gotoView(view, theme);
-        await shoot(`v8-${view}-${theme}`);
+        await shoot(`v9-${view}-${theme}`);
     }
 }
 

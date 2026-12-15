@@ -3,11 +3,12 @@
 import { state, MARKET, buildParams } from '../shell/store.js';
 import { getPool } from '../workers/pool.js';
 import { backtestHedge } from '../core/backtest.js';
+import { backtestStats } from '../core/analytics.js';
 import { loadHistData, getDateRange, fmtDate, parseDate } from '../data/hist.js';
 import { fmtPct, fmtMoney, signCls } from '../core/format.js';
 import { chart } from '../charts/chart.js';
 import { waterfall } from '../charts/waterfall.js';
-import { exportPNG, exportCSV } from '../charts/canvas.js';
+import { exportPNG, exportCSV, palette } from '../charts/canvas.js';
 import { toast } from '../ui/toast.js';
 
 const $ = id => document.getElementById(id);
@@ -26,7 +27,12 @@ let cancelFlag = false;
 
 const TPL = `
 <div class="workspace">
-    <section class="span-12" style="border-top:1px solid var(--rule-strong);padding-top:var(--sp-4);margin-top:var(--sp-2)">
+    <section class="span-12 panel">
+        <div class="panel__head">
+            <span class="panel__no">B</span>
+            <h2 class="panel__title">回测参数</h2>
+            <span class="panel__sub">账本口径：负债腿逐日盯市 · 首次建表 552 格约 1–2 分钟，同参数同窗口复用缓存</span>
+        </div>
         <div class="row row--wrap" style="gap:var(--sp-4);align-items:flex-end">
             <div class="field" style="width:150px">
                 <label class="field__label" for="btCode">回测标的</label>
@@ -161,6 +167,7 @@ export function createView() {
             await prefetchMeta();
         },
         async run(P, opts) {
+            if (opts?.reason === 'boot') return;
             await runBacktest(P, opts);
         },
         themeChanged() {
@@ -199,7 +206,7 @@ async function prefetchMeta() {
             end.min = fmtDate(range.start); end.max = e; end.value = e;
         }
         if ($('btInfo')) {
-            $('btInfo').textContent = `数据区间 ${fmtDate(range.start)} ~ ${fmtDate(range.end)} · 账本口径（负债腿逐日盯市）· 首次建表 552 格约 40–60 秒，同参数同窗口再次运行命中缓存`;
+            $('btInfo').textContent = `数据区间 ${fmtDate(range.start)} ~ ${fmtDate(range.end)} · 账本口径（负债腿逐日盯市）· 首次建表 552 格约 1–2 分钟，同参数同窗口再次运行命中缓存`;
         }
     } catch (e) {
         toast('历史数据加载失败：' + e.message, 'error');
@@ -353,6 +360,7 @@ async function ensureTable(btP, histPrices, stageText) {
 // ====== 主回测 ======
 async function runBacktest(P0, opts = {}) {
     if (running) return;
+    setBusy(true, '准备中…');
     try {
         const inputs = await readInputs(P0);
         setBusy(true, '回测中…');
@@ -400,21 +408,33 @@ function renderHero(r, P, inputs) {
     const ann = (Math.pow(1 + r.bookPnL / N, 252 / Math.max(1, days)) - 1) * 100;
     const name = MARKET[inputs.code]?.name || inputs.code;
     const freqLabel = FREQS.find(f => f[0] === inputs.freq)?.[1] || inputs.freq;
+    const bs = backtestStats(r);
 
+    host.className = 'span-12 hero-card';
     host.innerHTML = `
-    <div class="eyebrow">${name} · ${fmtDate(inputs.startDate)} – ${fmtDate(inputs.endDate)} · ${freqLabel}调仓 · 成本 ${inputs.costBps}bp · 名义 ${P.notional.toLocaleString()} 万元</div>
-    <div class="row" style="align-items:flex-end;gap:28px;margin-top:6px">
-        <h1 class="serif" style="font-size:var(--fs-h1)">账本盈亏
-            <span class="num ${signCls(r.bookPnL)}" style="font-size:var(--fs-display);letter-spacing:-.04em">${fmtMoney(r.bookPnL)}</span>
-            <span class="kpi__unit">元</span>
-        </h1>
-        <div class="kpi__foot" style="padding-bottom:10px">
-            占名义 <span class="${signCls(r.bookPnL)}">${pcts(r.bookPnL).toFixed(2)}%N</span> · 年化 ${ann >= 0 ? '+' : ''}${ann.toFixed(2)}%<br />
-            区间标的涨跌 ${fmtPct(r.totalReturn)} · 已实现波动 ${fmtPct(r.realizedVol)}
+    <div class="hero-card__top">
+        <div class="hero-card__main">
+            <div class="eyebrow">对冲回测 · ${name} · ${fmtDate(inputs.startDate)} – ${fmtDate(inputs.endDate)} · ${freqLabel}调仓 · 成本 ${inputs.costBps}bp · 名义 ${P.notional.toLocaleString()} 万元</div>
+            <div class="hero-value-row">
+                <span class="hero-value-label">账本盈亏</span>
+                <span class="hero-value num ${signCls(r.bookPnL)}">${fmtMoney(r.bookPnL)}</span>
+                <span class="hero-chip">占名义 ${pcts(r.bookPnL).toFixed(2)}% · 年化 ${ann >= 0 ? '+' : ''}${ann.toFixed(2)}%</span>
+            </div>
+            <div class="hero-meta">
+                ${days} 个交易日 · 区间标的涨跌 ${fmtPct(r.totalReturn)} · 已实现波动 ${fmtPct(r.realizedVol)} ·
+                最大回撤 ${fmtMoney(bs.maxDrawdown)} 元 · 最差单日 ${fmtMoney(bs.worstDay)} 元
+            </div>
+        </div>
+        <div class="hero-card__terms">
+            <div class="terms-grid">
+                <div><span>未归因 ε</span><b class="num ${signCls(eps)}">${fmtMoney(eps)}</b><em>${epsRatio.toFixed(1)}% / 账本盈亏${epsRatio >= 50 ? ' · 分母效应' : ''}</em></div>
+                <div><span>交易成本</span><b class="num">${fmtMoney(r.totalCost)}</b><em>${pcts(r.totalCost).toFixed(2)}% 名义</em></div>
+                <div><span>覆盖率</span><b class="num">${(100 - Math.min(100, epsRatio)).toFixed(1)}%</b><em>Γ + Θ − 成本 对账本</em></div>
+                <div><span>调仓频率</span><b class="num">${freqLabel}</b><em>${inputs.costBps}bp 单边</em></div>
+            </div>
         </div>
     </div>
-    <hr class="rule" style="margin:var(--sp-4) 0" />
-    <div class="kpi-grid kpi-grid--divided">
+    <div class="kpi-grid kpi-grid--divided hero-kpis">
         <div class="kpi"><div class="kpi__label">对冲腿（费前）</div>
             <div class="kpi__value kpi__value--md ${signCls(r.hedgePnL)}">${fmtMoney(r.hedgePnL)}</div>
             <div class="kpi__foot">${pcts(r.hedgePnL).toFixed(2)}%N</div></div>
@@ -447,6 +467,7 @@ function drawAll(r, P) {
 function drawPnl(r, P) {
     const cv = $('btCvPnl');
     if (!cv) return;
+    const th = palette();
     const path = r.path;
     const xs = path.map((p, i) => [i, p.date]);
     const toSeries = (key, label, color, width, dash) => ({
@@ -467,11 +488,11 @@ function drawPnl(r, P) {
         y: { format: v => fmtMoney(v) },
         legend: 'end',
         series: [
-            toSeries('bookCumPnL', '账本', '#1b3a5c', 1.8),
-            toSeries('cumPnL', '对冲腿', '#2f6f6b', 1.3),
-            toSeries('liabCumPnL', '负债腿', '#a67c00', 1.3),
+            toSeries('bookCumPnL', '账本', th.series[0], 1.8),
+            toSeries('cumPnL', '对冲腿', th.series[2], 1.3),
+            toSeries('liabCumPnL', '负债腿', th.gold, 1.3),
         ],
-        annotations: [{ type: 'hline', value: 0, label: '', color: '#b3b6bb' }],
+        annotations: [{ type: 'hline', value: 0, label: '', color: th.text }],
         tooltip: {
             title: i => {
                 const d = path[Math.round(i)]?.date || '';
@@ -500,6 +521,7 @@ function drawWaterfall(r, P) {
 function drawPath(r, P) {
     const cv = $('btCvPath');
     if (!cv) return;
+    const th = palette();
     const path = r.path;
     chart(cv, {
         pad: { l: 56, r: 58, t: 14, b: 28 },
@@ -514,12 +536,12 @@ function drawPath(r, P) {
         y2: { format: v => v.toFixed(2), label: 'Delta×S₀' },
         legend: 'end',
         series: [
-            { type: 'line', data: path.map((p, i) => [i, p.S]), color: '#1b3a5c', width: 1.6, label: '价格', format: v => v.toFixed(0) },
-            { type: 'line', data: path.map((p, i) => [i, p.delta * r.s0]), color: '#a67c00', width: 1.2, yAxis: 2, label: 'Delta×S₀', format: v => v.toFixed(2) },
+            { type: 'line', data: path.map((p, i) => [i, p.S]), color: th.series[0], width: 1.6, label: '价格', format: v => v.toFixed(0) },
+            { type: 'line', data: path.map((p, i) => [i, p.delta * r.s0]), color: th.gold, width: 1.2, yAxis: 2, label: 'Delta×S₀', format: v => v.toFixed(2) },
         ],
         annotations: [
-            { type: 'hline', value: r.s0 * P.kiPct, label: '敲入', color: '#b3261e' },
-            { type: 'hline', value: r.s0 * P.koPct, label: '敲出', color: '#a67c00' },
+            { type: 'hline', value: r.s0 * P.kiPct, label: '敲入', color: th.neg },
+            { type: 'hline', value: r.s0 * P.koPct, label: '敲出', color: th.gold },
         ],
         tooltip: {
             title: i => {
@@ -533,6 +555,7 @@ function drawPath(r, P) {
 function drawIV(r, P) {
     const cv = $('btCvIV');
     if (!cv) return;
+    const th = palette();
     const xs = r.rv20.map(x => [x.idx, x.rv]);
     const xs60 = r.rv60.map(x => [x.idx, x.rv]);
     chart(cv, {
@@ -547,9 +570,9 @@ function drawIV(r, P) {
         y: { format: v => (v * 100).toFixed(0) + '%' },
         legend: 'end',
         series: [
-            { type: 'line', data: xs, color: '#2f6f6b', width: 1.5, label: 'RV20', format: v => (v * 100).toFixed(1) + '%' },
-            { type: 'line', data: xs60, color: '#8a5a8f', width: 1.2, label: 'RV60', format: v => (v * 100).toFixed(1) + '%' },
-            { type: 'line', data: [[0, P.vol], [r.path.length - 1, P.vol]], color: '#a67c00', width: 1.2, dash: [4, 3], label: 'IV', format: v => (v * 100).toFixed(1) + '%' },
+            { type: 'line', data: xs, color: th.series[2], width: 1.5, label: 'RV20', format: v => (v * 100).toFixed(1) + '%' },
+            { type: 'line', data: xs60, color: th.series[4], width: 1.2, label: 'RV60', format: v => (v * 100).toFixed(1) + '%' },
+            { type: 'line', data: [[0, P.vol], [r.path.length - 1, P.vol]], color: th.gold, width: 1.2, dash: [4, 3], label: 'IV', format: v => (v * 100).toFixed(1) + '%' },
         ],
         annotations: [],
     });
@@ -558,6 +581,7 @@ function drawIV(r, P) {
 // ====== 多频率 ======
 async function runMulti(P0) {
     if (running) return;
+    setBusy(true, '准备中…');
     try {
         const inputs = await readInputs(P0);
         setBusy(true, '对比中…');
@@ -625,6 +649,7 @@ function renderMulti(rows) {
 // ====== 成本扫描 ======
 async function runCostScan(P0) {
     if (running) return;
+    setBusy(true, '准备中…');
     try {
         const inputs = await readInputs(P0);
         setBusy(true, '扫描中…');
@@ -655,6 +680,7 @@ function renderCost(data, freq) {
     if (panel) panel.hidden = false;
     const cv = $('btCvCost');
     if (!cv) return;
+    const th = palette();
     const breakeven = data.find(d => d.pnl <= 0);
     chart(cv, {
         pad: { l: 52, r: 24, t: 14, b: 30 },
@@ -663,14 +689,14 @@ function renderCost(data, freq) {
         legend: 'end',
         series: [
             {
-                type: 'line', data: data.map(d => [d.costBps, d.pnl]), color: '#1b3a5c',
+                type: 'line', data: data.map(d => [d.costBps, d.pnl]), color: th.series[0],
                 width: 1.8, dots: true, dotR: 2.6, label: '账本盈亏',
                 format: v => fmtMoney(v) + '元',
             },
         ],
         annotations: [
-            { type: 'hline', value: 0, label: '', color: '#b3b6bb' },
-            ...(breakeven ? [{ type: 'vline', value: breakeven.costBps, label: `盈亏平衡 ${breakeven.costBps}bp`, color: '#b3261e' }] : []),
+            { type: 'hline', value: 0, label: '', color: th.text },
+            ...(breakeven ? [{ type: 'vline', value: breakeven.costBps, label: `盈亏平衡 ${breakeven.costBps}bp`, color: th.neg }] : []),
         ],
         tooltip: { title: v => `单边成本 ${v}bp · ${FREQS.find(f => f[0] === freq)[1]}调仓` },
     });
@@ -680,6 +706,7 @@ function renderCost(data, freq) {
 // ====== 逐年滚动 ======
 async function runRolling(P0) {
     if (running) return;
+    setBusy(true, '准备中…');
     try {
         const inputs = await readInputs(P0);
         setBusy(true, '滚动中…');

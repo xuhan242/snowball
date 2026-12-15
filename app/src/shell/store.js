@@ -1,5 +1,6 @@
 // store.js - 参数状态唯一来源：字段契约、P 构造、URL 同步、订阅
 // P 字段与单位沿用 v7 参数契约（core/ 只消费不构造）。
+// v9 增加存续监控状态：elapsed（已存续月数）、curS（当前标的价）、curVol（当前波动率%）、knockedIn。
 
 import { MARKET, PRESETS, RF_CURVE, MARKET_SNAPSHOT_DATE, rfFromCurve } from '../data/market.js';
 
@@ -36,6 +37,10 @@ export const DEFAULT_STATE = Object.freeze({
     rfMode: 'curve',
     mode: 'pricing',
     targetPrice: 1.0,
+    elapsed: 6,
+    curS: FALLBACK_PRESET.s0,
+    curVol: FALLBACK_PRESET.vol,
+    knockedIn: false,
     view: 'pricing',
 });
 
@@ -135,7 +140,13 @@ export function validate(P, mode = state.mode) {
 export function applyMarketForCode(code) {
     const m = MARKET[code];
     if (!m) return {};
-    return { s0: m.price, vol: +(m.vol * 100).toFixed(2), div: +(m.div * 100).toFixed(2) };
+    return {
+        s0: m.price,
+        vol: +(m.vol * 100).toFixed(2),
+        div: +(m.div * 100).toFixed(2),
+        curS: m.price,
+        curVol: +(m.vol * 100).toFixed(2),
+    };
 }
 
 export function curveRf(tenorMonths) {
@@ -154,6 +165,8 @@ export function applyPreset(idx, extra = {}) {
         npaths: p.npaths, volModel: p.volModel, margin: p.margin, notional: p.notional,
         jumpLambda: p.jumpLambda, jumpMean: p.jumpMean, jumpStd: p.jumpStd, useBB: p.useBB,
         rfMode: 'curve', rf: curveRf(p.tenor),
+        elapsed: Math.min(6, Math.max(0, p.tenor - 1)),
+        curS: p.s0, curVol: p.vol, knockedIn: false,
         ...extra,
     };
     set(patch, 'preset');
@@ -168,6 +181,7 @@ const URL_KEYS = {
     vol: 'vol', div: 'div', tenor: 't', lockout: 'lk', npaths: 'np', volModel: 'vm',
     margin: 'mg', notional: 'nt', jumpLambda: 'jl', jumpMean: 'jm', jumpStd: 'js',
     useBB: 'bb', rf: 'rf', rfMode: 'rfm', mode: 'md', targetPrice: 'tp',
+    elapsed: 'el', curS: 'cs', curVol: 'cv', knockedIn: 'pki',
 };
 
 function enc(k, v) {

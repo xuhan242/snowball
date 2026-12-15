@@ -64,7 +64,7 @@ if (commit && !dry) {
     console.log('③ 提交并推送');
     run('git', ['add', '-A'], repo);
     const stamp = new Date().toISOString().slice(0, 10);
-    run('git', ['commit', '-m', `release: v8 站点产物（${stamp}）`, '--no-verify'], repo);
+    run('git', ['commit', '-m', `release: v9 站点产物（${stamp}）`, '--no-verify'], repo);
     run('git', ['push', 'origin', 'HEAD:master'], repo);
     console.log('   已推送');
 }

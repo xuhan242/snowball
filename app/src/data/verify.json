@@ -1,10 +1,17 @@
 {
-  "generatedAt": "2026-12-14 14:57:23",
-  "durationSec": 893.7,
+  "generatedAt": "2026-12-15 10:14:42",
+  "durationSec": 833.4,
   "exitCode": 0,
-  "summary": "===== 测试摘要：48 通过 / 0 失败，耗时 893.6s =====",
+  "summary": "===== 测试摘要：69 通过 / 0 失败，耗时 833.3s =====",
   "baselineCases": 739,
   "groups": [
+    {
+      "name": "analytics.test.mjs",
+      "file": "unit\\analytics.test.mjs",
+      "count": 5,
+      "failed": 0,
+      "covers": "期望存续期、逐月敲出分布、毛收益亏损尾部、回测回撤"
+    },
     {
       "name": "backtest.test.mjs",
       "file": "unit\\backtest.test.mjs",
@@ -27,6 +34,13 @@
       "covers": "参数校验分支与利率曲线插值"
     },
     {
+      "name": "lifecycle.test.mjs",
+      "file": "unit\\lifecycle.test.mjs",
+      "count": 8,
+      "failed": 0,
+      "covers": "存续估值与核心逐位一致、闭式退化、应计票息、存续 Greeks"
+    },
+    {
       "name": "payoff.test.mjs",
       "file": "unit\\payoff.test.mjs",
       "count": 5,
@@ -39,6 +53,20 @@
       "count": 4,
       "failed": 0,
       "covers": "分片合并与主线程降级一致性"
+    },
+    {
+      "name": "portfolio.test.mjs",
+      "file": "unit\\portfolio.test.mjs",
+      "count": 6,
+      "failed": 0,
+      "covers": "组合 Greek 金额换算、方向符号、聚合、情景重估"
+    },
+    {
+      "name": "sensitivity.test.mjs",
+      "file": "unit\\sensitivity.test.mjs",
+      "count": 2,
+      "failed": 0,
+      "covers": "九格敏感度行计算与存续 Worker 任务一致性"
     },
     {
       "name": "sobol.test.mjs",

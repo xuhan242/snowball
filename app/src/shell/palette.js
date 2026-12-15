@@ -1,5 +1,6 @@
 // palette.js - ⌘K 命令面板
-import { PRESETS, applyPreset, state, shareUrl } from './store.js';
+import { PRESETS, applyPreset, shareUrl } from './store.js';
+import { addPositionFromState } from './portfolioStore.js';
 import { ICONS } from '../ui/icons.js';
 import { toast } from '../ui/toast.js';
 import { cycleTheme, toggleDensity } from './theme.js';
@@ -13,10 +14,17 @@ let cursor = 0;
 function build(ctx) {
     const cmds = [
         { group: '视图', label: '定价分析', hint: '1', run: () => ctx.goto('pricing') },
-        { group: '视图', label: '对冲回测', hint: '2', run: () => ctx.goto('backtest') },
-        { group: '视图', label: '压力测试', hint: '3', run: () => ctx.goto('stress') },
-        { group: '视图', label: '方法与验证', hint: '4', run: () => ctx.goto('method') },
+        { group: '视图', label: '存续监控', hint: '2', run: () => ctx.goto('lifecycle') },
+        { group: '视图', label: '组合风险', hint: '3', run: () => ctx.goto('portfolio') },
+        { group: '视图', label: '对冲回测', hint: '4', run: () => ctx.goto('backtest') },
+        { group: '视图', label: '压力测试', hint: '5', run: () => ctx.goto('stress') },
+        { group: '视图', label: '方法与验证', hint: '6', run: () => ctx.goto('method') },
         { group: '动作', label: '运行当前视图', hint: 'R', run: () => ctx.run('palette') },
+        { group: '动作', label: '按当前参数加入组合（发行空头）', run: () => {
+            const pos = addPositionFromState();
+            toast(`已加入组合：${pos.name}（${pos.notionalWan} 万元）`, 'ok');
+            ctx.goto('portfolio');
+        } },
         { group: '动作', label: '复制分享链接（含全部参数）', hint: 'C', run: async () => {
             const url = shareUrl();
             try {
@@ -131,6 +139,7 @@ export function initPalette(ctx) {
     $('paletteBackdrop')?.addEventListener('click', e => {
         if (e.target === $('paletteBackdrop')) close();
     });
+    $('paletteBtn')?.addEventListener('click', () => openPalette(ctx));
     document.addEventListener('keydown', e => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();

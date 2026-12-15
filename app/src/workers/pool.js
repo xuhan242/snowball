@@ -175,6 +175,56 @@ export class WorkerPool {
         return table;
     }
 
+    // 九格敏感度：按标的行分片并行；不可用时主线程逐行降级
+    async runSensitivity(P, nPaths, spots, vols, onProgress) {
+        const rows = new Array(spots.length);
+        const useWorkers = !this._failed && !this._factoryUnavailable();
+        if (useWorkers) {
+            try {
+                let done = 0;
+                await mapLimit(spots.map((_, si) => si), this.size, async (si) => {
+                    const shard = { workerType: 'sensitivity', data: { P, spots, vols, si, nPaths }, transfer: [] };
+                    const res = await this._dispatch(shard);
+                    rows[res.si] = res.row;
+                    done++;
+                    if (onProgress) onProgress(done, spots.length);
+                });
+                this.lastMode = 'workers';
+                return rows;
+            } catch (err) {
+                console.warn('[WorkerPool] 敏感度并行失败，转主线程:', err.message);
+                this._failed = true;
+            }
+        }
+        this.lastMode = 'mainthread';
+        const mod = await import('./sensitivity.worker.js');
+        for (let si = 0; si < spots.length; si++) {
+            const res = await mod.runInMainThread({ P, spots, vols, si, nPaths });
+            rows[res.si] = res.row;
+            if (onProgress) onProgress(si + 1, spots.length);
+            await new Promise(r => setTimeout(r, 0));
+        }
+        return rows;
+    }
+
+    // 存续期估值：整任务交给单 Worker（内部已有 CRN Greeks），不可用时主线程直调
+    async runLifecycle(P0, opts = {}) {
+        const shard = { workerType: 'lifecycle', data: { P0, opts }, transfer: [] };
+        if (!this._failed && !this._factoryUnavailable()) {
+            try {
+                const res = await this._dispatch(shard);
+                this.lastMode = 'workers';
+                return res;
+            } catch (err) {
+                console.warn('[WorkerPool] 存续估值并行失败，转主线程:', err.message);
+                this._failed = true;
+            }
+        }
+        this.lastMode = 'mainthread';
+        const mod = await import('./lifecycle.worker.js');
+        return mod.runInMainThread({ P0, opts });
+    }
+
     // Greeks 曲面：按期限行分片，行内 10 个价位串行；并发上限 = 池大小
     async runSurface(P, { onProgress, onCheckCancel } = {}) {
         const { surfaceGrids } = await import('../core/greeks.js');

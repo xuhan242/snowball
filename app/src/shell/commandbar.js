@@ -1,4 +1,4 @@
-// commandbar.js - 顶部命令条：标的选择、参数 chip、运行、快照徽标
+// commandbar.js - 顶部命令条：标的选择、行情摘要、参数 chip、快照徽标
 import { MARKET, MARKET_SNAPSHOT_DATE, state, set, applyMarketForCode, curveRf } from './store.js';
 import { CHIP_KEYS, chipText, CODE_OPTIONS } from './schema.js';
 import { toast } from '../ui/toast.js';
@@ -25,6 +25,13 @@ export function renderChips() {
     }).join('');
 }
 
+function renderQuoteMeta() {
+    const m = MARKET[state.code];
+    const el = $('quoteMeta');
+    if (!el || !m) return;
+    el.textContent = `收盘 ${m.price.toFixed(2)} · 波动 ${(m.vol * 100).toFixed(2)}% · 股息 ${(m.div * 100).toFixed(2)}%`;
+}
+
 export function initCommandBar({ run, openDrawer }) {
     onRun = run;
     onOpenDrawer = openDrawer;
@@ -37,12 +44,13 @@ export function initCommandBar({ run, openDrawer }) {
             const code = sel.value;
             const market = applyMarketForCode(code);
             set({ code, ...market }, 'code');
-            toast(`已切换到 ${MARKET[code]?.name || code}，期初价/波动率/股息率按最新快照回填`);
+            toast(`已切换到 ${MARKET[code]?.name || code}，期初价/当前价/波动率/股息率按最新快照回填`);
         });
     }
 
-    $('snapshotBadge').textContent = `数据 ${fmtSnapshot(MARKET_SNAPSHOT_DATE)}`;
-    $('snapshotBadge').title = `指数收盘与国债收益率曲线快照日：${fmtSnapshot(MARKET_SNAPSHOT_DATE)}`;
+    if ($('snapshotBadge')) $('snapshotBadge').textContent = `数据 ${fmtSnapshot(MARKET_SNAPSHOT_DATE)}`;
+    if ($('snapshotBadge')) $('snapshotBadge').title = `指数收盘与国债收益率曲线快照日：${fmtSnapshot(MARKET_SNAPSHOT_DATE)}`;
+    renderQuoteMeta();
 
     $('runBtn')?.addEventListener('click', () => onRun('button'));
     $('paramChips')?.addEventListener('click', e => {
@@ -57,6 +65,7 @@ export function initCommandBar({ run, openDrawer }) {
 export function syncCodeSelect() {
     const sel = $('code');
     if (sel && sel.value !== state.code) sel.value = state.code;
+    renderQuoteMeta();
 }
 
 export function syncRfForCurve() {
@@ -65,3 +74,5 @@ export function syncRfForCurve() {
         if (Math.abs(state.rf - rf) > 1e-9) set({ rf }, 'rf-curve');
     }
 }
+
+void onRun;
